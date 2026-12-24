@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Precision - Pistol Shooting Challenge | Sarthak Tyagi</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
   <canvas id="range" role="img"
     aria-label="First-person view of iron sights held below a 25 metre pistol target"></canvas>
@@ -18,14 +20,22 @@
         <button type="button" id="aim-toggle" aria-pressed="true">
           Point of Aim <span id="aim-state" aria-hidden="true">On</span>
         </button>
+        <button type="button" id="help" hidden>How to Play</button>
       </div>
-      <p id="status" role="status">Press Start to begin</p>
     </div>
     <dl>
-      <div><dt>Shots</dt><dd id="shot-count">0/5</dd></div>
-      <div><dt>Score</dt><dd id="score">0.0</dd></div>
+      <div>
+        <dt>Shots</dt>
+        <dd id="shot-count">0/5</dd>
+      </div>
+      <div>
+        <dt>Score</dt>
+        <dd id="score">0.0</dd>
+      </div>
     </dl>
   </header>
+
+  <p id="status" role="status" hidden></p>
 
   <button type="button" id="start">Start</button>
 
@@ -36,6 +46,43 @@
     <button type="button" id="play-again">Play Again</button>
   </section>
 
+  <section class="tutorial" id="tutorial" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+    <div class="tutorial-body">
+      <h2 id="tutorial-title">How to Play</h2>
+      <p class="intro">New to pistol shooting? Here's everything you need to know before your first round.</p>
+      <video id="demo" controls autoplay muted loop playsinline preload="metadata" poster="how-to-play.jpg" width="864"
+        height="740" aria-label="Recording of a five-shot round">
+        <source src="how-to-play.mp4" type="video/mp4">
+      </video>
+      <ol>
+        <li>
+          <h3>Understand the aiming position</h3>
+          <p>The front sight should sit just below the black target area, with a small visible gap. This is known as the
+            six-o'clock hold.</p>
+        </li>
+        <li>
+          <h3>Raise and settle</h3>
+          <p>When you start, the pistol rises into the aiming position. Allow the sights to settle before taking your
+            shot.</p>
+        </li>
+        <li>
+          <h3>Take your shot</h3>
+          <p>Click or tap when you're ready to fire. You have 20 seconds for each shot.</p>
+        </li>
+        <li>
+          <h3>Complete the round</h3>
+          <p>After each shot, the pistol lowers and rises again for the next one. Complete all five shots to see your
+            final score.</p>
+        </li>
+      </ol>
+      <div class="tutorial-actions">
+        <button type="button" id="back" hidden>Back</button>
+        <button type="button" id="begin">Start Round</button>
+      </div>
+    </div>
+  </section>
+
   <script src="script.js"></script>
 </body>
+
 </html>

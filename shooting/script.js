@@ -16,9 +16,9 @@ const SIGHTS = {
 };
 
 const SWAY = {
-  drift:  { rmsX: 2.0,   rmsY: 1.6,   freq: 0.32, damping: 0.8 },
-  tremor: { rmsX: 0.035, rmsY: 0.03,  freq: 4,    damping: 0.7 },
-  error:  { rmsX: 0.16,  rmsY: 0.12,  freq: 0.25, damping: 0.9 },
+  drift: { rmsX: 2.0, rmsY: 1.6, freq: 0.32, damping: 0.8 },
+  tremor: { rmsX: 0.035, rmsY: 0.03, freq: 4, damping: 0.7 },
+  error: { rmsX: 0.16, rmsY: 0.12, freq: 0.25, damping: 0.9 },
   limit: 2.6,
   errorLimit: 0.45,
   smoothing: 0.09,
@@ -86,11 +86,11 @@ const game = {
 };
 
 const CYCLE = {
-  RAISING:    { seconds: 1.5, next: "DESCENDING" },
+  RAISING: { seconds: 1.5, next: "DESCENDING" },
   DESCENDING: { seconds: 2.0, next: "SETTLING" },
-  SETTLING:   { seconds: 0.5, next: "SHOOTING" },
-  LOWERING:   { seconds: 2.0, next: "LOW_READY" },
-  LOW_READY:  { seconds: 0.4, next: "RAISING" },
+  SETTLING: { seconds: 0.5, next: "SHOOTING" },
+  LOWERING: { seconds: 2.0, next: "LOW_READY" },
+  LOW_READY: { seconds: 0.4, next: "RAISING" },
 };
 
 const RAISE_ABOVE = 18;
@@ -261,7 +261,7 @@ function drawRearSight(view) {
 
 function randomNormal() {
   return Math.sqrt(-2 * Math.log(1 - Math.random())) *
-         Math.cos(2 * Math.PI * Math.random());
+    Math.cos(2 * Math.PI * Math.random());
 }
 
 function createOscillator(rms, freq, damping) {
@@ -340,12 +340,12 @@ function getLevel() {
 
   switch (game.state) {
     case "READY":
-    case "LOW_READY":  return 1;
-    case "RAISING":    return 1 - 2 * t;
+    case "LOW_READY": return 1;
+    case "RAISING": return 1 - 2 * t;
     case "DESCENDING": return t - 1;
-    case "LOWERING":   return game.fromLevel + (1 - game.fromLevel) * t;
-    case "RESULTS":    return game.fromLevel;
-    default:           return 0;
+    case "LOWERING": return game.fromLevel + (1 - game.fromLevel) * t;
+    case "RESULTS": return game.fromLevel;
+    default: return 0;
   }
 }
 
@@ -536,28 +536,38 @@ function checkDeadline() {
 
 const ui = Object.fromEntries(
   ["start", "status", "shot-count", "score", "total", "average", "results",
-    "shot-list", "play-again", "aim-toggle", "aim-state"]
+    "shot-list", "play-again", "aim-toggle", "aim-state",
+    "tutorial", "demo", "begin", "back", "help"]
     .map((id) => [id, document.getElementById(id)]));
 
 const STATUS = {
   READY: "Press Start to begin",
   RESULTS: "Five shots registered",
-  LOWERING: "Lowering",
-  LOW_READY: "Low ready",
+  RAISING: "Raising into aiming position...",
+  DESCENDING: "Let the sights settle...",
+  SETTLING: "Let the sights settle...",
+  SHOOTING: "Aim and click/tap to fire.",
+  LOWERING: "Preparing for the next shot...",
+  LOW_READY: "Preparing for the next shot...",
 };
 
 function describeShot({ x, y }) {
   const h = Math.round(x * MM_PER_MRAD);
   const v = Math.round(y * MM_PER_MRAD);
   return `${Math.abs(h)} mm ${h < 0 ? "left" : "right"}, ` +
-         `${Math.abs(v)} mm ${v > 0 ? "low" : "high"}`;
+    `${Math.abs(v)} mm ${v > 0 ? "low" : "high"}`;
 }
 
 function updateUI() {
   ui["shot-count"].textContent = `${game.shots.length}/${ROUND_SHOTS}`;
   const timedOut = game.shots.at(-1)?.timeout &&
     (game.state === "LOWERING" || game.state === "LOW_READY");
-  ui.status.textContent = timedOut ? "Time expired" : STATUS[game.state] ?? "Click or tap the range to fire";
+  ui.status.textContent = timedOut
+    ? "Time expired. Preparing for the next shot..."
+    : STATUS[game.state];
+  const betweenRounds = game.state === "READY" || game.state === "RESULTS";
+  ui.status.hidden = betweenRounds;
+  ui.help.hidden = !betweenRounds;
 
   const total = calculateRoundScore(game.shots);
   ui.score.textContent = ui.total.textContent = total.toFixed(1);
@@ -627,6 +637,30 @@ function resetRound() {
   ui.start.focus({ preventScroll: true });
 }
 
+function showTutorial(open) {
+  ui.tutorial.classList.toggle("closed", !open);
+  document.querySelectorAll("#range, .hud, #start, #results")
+    .forEach((element) => { element.inert = open; });
+  if (open) ui.demo.play().catch(() => { });
+  else ui.demo.pause();
+}
+
+ui.help.addEventListener("click", () => {
+  ui.back.hidden = false;
+  ui.tutorial.scrollTop = 0;
+  showTutorial(true);
+  ui.back.focus({ preventScroll: true });
+});
+ui.back.addEventListener("click", () => {
+  showTutorial(false);
+  ui.help.focus({ preventScroll: true });
+});
+ui.begin.addEventListener("click", () => {
+  showTutorial(false);
+  if (game.state === "RESULTS") resetRound();
+  startRound();
+});
+
 canvas.addEventListener("pointerdown", fireShot);
 ui.start.addEventListener("click", startRound);
 ui["play-again"].addEventListener("click", resetRound);
@@ -640,4 +674,6 @@ ui["aim-toggle"].addEventListener("click", () => {
 
 window.addEventListener("resize", resize);
 resize();
+updateUI();
+showTutorial(true);
 requestAnimationFrame(frame);
