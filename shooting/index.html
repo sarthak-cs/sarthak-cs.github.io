@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Precision - Pistol Shooting Challenge | Sarthak Tyagi</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="range" role="img"
+    aria-label="First-person view of iron sights held below a 25 metre pistol target"></canvas>
+
+  <header class="hud">
+    <div>
+      <h1>Precision - Pistol Shooting Challenge</h1>
+      <p>Precision stage</p>
+      <div class="controls">
+        <button type="button" id="aim-toggle" aria-pressed="true">
+          Point of Aim <span id="aim-state" aria-hidden="true">On</span>
+        </button>
+      </div>
+      <p id="status" role="status">Press Start to begin</p>
+    </div>
+    <dl>
+      <div><dt>Shots</dt><dd id="shot-count">0/5</dd></div>
+      <div><dt>Score</dt><dd id="score">0.0</dd></div>
+    </dl>
+  </header>
+
+  <button type="button" id="start">Start</button>
+
+  <section class="results" id="results" aria-labelledby="results-title" hidden>
+    <h2 id="results-title">Round complete</h2>
+    <ol id="shot-list"></ol>
+    <p>Total score <strong id="total">0.0</strong> / 54.5, average <span id="average">0.00</span></p>
+    <button type="button" id="play-again">Play Again</button>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
